@@ -1,0 +1,34 @@
+.loft{--gold:#f3cd92;--rim:#514b50;min-height:100svh;background:radial-gradient(ellipse at 65% 35%,#282837 0,transparent 60%),#15171e;color:#f4ecdd}
+.loft-nav,.desk-actions,.bay-nav,.entry-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.loft-nav>span{font:14px monospace;color:var(--gold)}
+.loft-body{max-width:1536px;margin:auto;padding:clamp(22px,3vw,48px) clamp(14px,4.8vw,80px) 44px}
+.loft-heading,.ledger-head,.theatre-bar,.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.loft .eyebrow{color:#c4b398}.loft h1{font:clamp(21px,3.1vw,52px)/1.45 var(--pixel);letter-spacing:-.065em;color:#fff0d9;text-shadow:2px 4px #433d46;margin:8px 0}.loft h1 span{color:var(--gold)}
+.loft-heading p,.ledger p,.loft-dialog p{line-height:1.55;color:#c7c7c8}.loft-heading{margin-bottom:clamp(17px,2vw,29px)}
+.loft .brass,.loft-button,.desk-actions button,.bay-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #625d61;border-bottom-width:3px;background:#292b32;border-radius:4px;color:#f1eae0;padding:9px 14px;min-height:42px;font-weight:650;font-size:14px}
+.loft .brass{background:#f0cc95;border-color:#9a7854;color:#322b29}.brass b{font:20px monospace}.loft button:disabled{opacity:.55;cursor:default}.loft button:not(:disabled):hover,.loft-button:hover{filter:brightness(1.12)}
+.theatre{overflow:hidden;border:1px solid #6c5c52;box-shadow:0 4px #0f1217;border-radius:5px;background:#20242c}
+.theatre-bar{padding:8px 14px;background:#292930;color:#dfc5a2;font:700 12px monospace;letter-spacing:.12em;border-bottom:2px solid #171a21}
+.loft-map{position:relative;isolation:isolate;background:#3d444e url('/loft.png') center/100% 100%;aspect-ratio:640/256;image-rendering:pixelated}
+.loft-map:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+.desk-sprite,.lookout{position:absolute;display:grid;justify-items:center;align-content:end;transform:translate(-50%,-80%);width:13%;height:26%;border:0;background:transparent}
+.desk-sprite img{width:78%;height:80%;object-fit:contain;filter:drop-shadow(2px 3px 0 #312b3880)}
+.desk-tag,.lookout,.plan-square{font-family:monospace}.desk-tag{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(10px,1vw,16px);font-weight:700;color:#f2ead7;background:#242830ed;border:1px solid #a38d73;box-shadow:1px 2px #382f32;padding:1px 6px}
+.plan-square{width:54%;height:clamp(18px,3vw,46px);display:grid;place-content:center;transform:skew(-10deg);background:#3b4845bb;border:2px dashed #b5a184;color:#ecdbba;font-size:clamp(14px,2vw,32px);line-height:1;margin-bottom:4px}
+.chosen .desk-tag,.desk-sprite:hover .desk-tag{border-color:#f5ce88;color:#ffda97}.lookout{left:8%;top:67%;width:44px;height:44px;color:#ffdfa0;align-content:center;text-shadow:0 1px #594538;font-size:21px}
+.loft-pip{pointer-events:none;position:absolute;width:4.8%;min-width:21px;transform:translate(-50%,-90%);transition:left .49s linear,top .49s linear;filter:drop-shadow(1px 3px #27233366)}
+.loft-pip.traveling{animation:loft-walk .16s steps(2) infinite alternate}.loft-pip.seated{transform:translate(-50%,-65%) scale(.92)}
+@keyframes loft-walk{to{transform:translate(-50%,-96%) rotate(3deg)}}
+.room-line{display:flex;align-items:center;gap:12px;border-top:2px solid #343135;background:#23252d;padding:8px 15px;color:#ddd9d4;font-size:15px}.room-line img{width:28px;height:31px}
+.ledger{margin-top:24px;border-top:1px solid var(--rim);padding-top:17px}.ledger-head{margin-bottom:12px}.ledger h2,.dialog-head h2{font:clamp(13px,1.4vw,20px)/1.6 var(--pixel);overflow-wrap:anywhere}.ledger h2{margin-top:4px}
+.access-chip{font:13px monospace;border:1px solid #5e5e63;color:#d2cec6;padding:5px 8px;white-space:nowrap}.desk-actions,.desk-list{margin-top:12px}
+.desk-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.desk-list button{display:flex;align-items:center;gap:12px;text-align:left;background:#232830;border:1px solid var(--rim);padding:12px;overflow:hidden}.desk-list img{width:42px}.desk-list span{min-width:0;overflow-wrap:anywhere}.desk-list small{display:block;font-family:monospace;color:#c8b99c}
+.bay-nav{margin-top:15px}.bay-nav span{font:13px monospace}.loft-dialog{background:#22252d;border-color:#a18b6c;padding:22px}.loft-dialog .dialog-head{margin-bottom:15px}.dialog-head button{font-size:24px;width:42px;height:42px;background:#30343b;border:1px solid #66616a}.loft-dialog label{display:block;font-weight:650;margin:14px 0}.loft-dialog input,.loft-dialog select{width:100%;display:block;padding:10px 12px;background:#14191f;border:1px solid #7b7267;border-radius:3px;margin-top:5px;font-size:16px}.loft-dialog .brass{margin-top:12px}.loft .loft-error{color:#ffc4b0;margin:10px 0}
+.boot{display:grid;justify-items:center;gap:10px;background:#0b1014;color:#c3e2ae;padding:26px 12px;margin-bottom:14px;font:14px monospace;animation:loft-boot .6s ease-out}.boot img{width:65px}.boot i{width:25%;height:3px;background:#c1dfa6;animation:boot-pulse 1.5s ease-in-out infinite alternate}
+@keyframes loft-boot{from{opacity:0}}@keyframes boot-pulse{to{opacity:.3;transform:scaleX(.55)}}
+@media(max-width:1023px){.loft-body{padding-inline:18px}.loft-map{aspect-ratio:2.2}.desk-sprite{min-height:48px}.loft-button,.loft .brass,.desk-actions button,.bay-nav button{min-height:46px}}
+@media(max-width:639px){.loft-body{padding:19px max(12px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}.loft-heading{display:grid;gap:12px}.loft-heading>.brass{justify-self:start;padding:6px 12px}.loft-heading p{font-size:15px}.loft-map{aspect-ratio:1.45;background-size:142% 100%}.desk-sprite{width:23%;height:30%}.desk-tag{font-size:11px}.loft-pip{width:7%}.lookout{left:6%;top:45%}.loft-map .lookout{background:#323239d9;border:1px solid #918369;width:34px;height:44px}.desk-list{grid-template-columns:1fr}.room-line{align-items:center;padding:8px 10px}.ledger{margin-top:17px}.loft-nav>span{display:none}.loft-dialog{padding-bottom:max(20px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.loft-pip,.loft *{animation:none!important;transition:none!important}}
+.sky-chart{width:100%;height:auto;margin:12px 0;border:1px solid #586373;image-rendering:pixelated}
+.editor-boot:open{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;background:radial-gradient(ellipse,#162425,#090e13 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;animation:screen-on .5s ease-out}
+.editor-boot .dialog-head{justify-content:center}.editor-boot .dialog-head button{position:absolute;top:16px;right:16px}.editor-boot .boot{background:none;min-width:min(320px,85vw)}.editor-boot .boot img{width:90px}
+@keyframes screen-on{from{opacity:.12;clip-path:inset(48% 24%)}to{opacity:1;clip-path:inset(0)}}
