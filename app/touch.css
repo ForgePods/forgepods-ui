@@ -1,0 +1,43 @@
+.travel-dock, .touch-guide { display: none; }
+
+/* Small windows and larger touch screens share the destination controls. */
+@media (max-width: 1023px), (pointer: coarse) and (max-width: 1400px) {
+  .travel-dock, .touch-guide { display: block; }
+  .controls, .keyboard-guide { display: none; }
+  .top { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); padding-top: max(10px, env(safe-area-inset-top)); }
+  .top :is(.icon-btn,.guide-btn), .panel .close { min-width: 44px; min-height: 44px; }
+  .shell { min-height: 100svh; }
+  .shell .world { min-width: 0; }
+  .shell .hud { display: grid; grid-template-columns: minmax(0,1fr) minmax(320px,1fr); align-items: center; gap: 24px; padding: 22px max(20px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left)); }
+  .travel-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-top: 7px; }
+  .travel-options button { display: grid; grid-template-rows: 42px auto; overflow: hidden; border: 1px solid #52605c; border-bottom-width: 3px; border-radius: 4px; background: #202c2c; font: 650 14px/1.3 system-ui,sans-serif; }
+  .travel-options img { width: 100%; height: 42px; object-fit: contain; background: #1c332f; }
+  .travel-options span { padding: 7px 2px; }
+  .travel-options button:active { background: #374738; border-color: var(--mint); }
+  .spot { min-height: 44px; justify-content: flex-end; }
+  .panel .primary, .links button { min-height: 46px; }
+}
+
+/* Portrait phones: scrollable clearing, thumb destinations and a journal sheet. */
+@media (max-width: 639px) {
+  .shell .world { min-width: 780px; }
+  .pan { scrollbar-width: none; overscroll-behavior-x: contain; }
+  .pan::-webkit-scrollbar { display: none; }
+  .shell .scene-head { top: 18px; }
+  .shell .scene-head h1 { font-size: clamp(19px,5.4vw,30px); }
+  .shell .scene-head p { font-size: 14px; }
+  .shell .hud { grid-template-columns: 1fr; gap: 16px; padding: 18px max(14px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); }
+  .quest { gap: 12px; }
+  .quest-icon { width: 44px; height: 44px; }
+  .travel-dock { border-top: 1px solid #384139; padding-top: 12px; }
+  .travel-options button { grid-template-rows: 48px auto; }
+  .travel-options img { height: 48px; }
+  .travel-options span { padding: 8px 2px; }
+  dialog:open { inset: auto 0 0; width: 100%; max-width: 100%; max-height: 88dvh; margin: 0; border-width: 2px 0 0; border-radius: 10px 10px 0 0; }
+  .panel { padding: 16px 20px max(22px,env(safe-area-inset-bottom)); }
+  .panel .primary { width: 100%; }
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:580px){
+ .shell .hud{padding-block:10px;gap:12px}
+ .panel{max-height:86dvh;overflow:auto}
+}

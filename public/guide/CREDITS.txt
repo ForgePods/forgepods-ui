@@ -1,0 +1,7 @@
+Rivet is a ForgePods adaptation of RobotExpressive by Tomás Laulhé
+(Quaternius), with model modifications by Don McCurdy. The two WebP
+images were rendered from the Wave animation with custom colors and lighting.
+
+Model and animation: CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf/RobotExpressive
