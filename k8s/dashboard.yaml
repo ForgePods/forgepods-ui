@@ -1,0 +1,59 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: forgepods-frontend
+  namespace: forgepods
+spec:
+  selector:
+    app: forgepods-frontend
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: forgepods-dashboard
+  namespace: forgepods
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - dashboard.example.com
+      secretName: forgepods-dashboard-tls
+  rules:
+    - host: dashboard.example.com
+      http:
+        paths:
+          - path: /auth
+            pathType: Prefix
+            backend:
+              service:
+                name: forgepods-api
+                port:
+                  number: 80
+          - path: /forges
+            pathType: Prefix
+            backend:
+              service:
+                name: forgepods-api
+                port:
+                  number: 80
+          - path: /templates
+            pathType: Prefix
+            backend:
+              service:
+                name: forgepods-api
+                port:
+                  number: 80
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: forgepods-frontend
+                port:
+                  number: 80

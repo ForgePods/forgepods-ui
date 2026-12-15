@@ -2,7 +2,17 @@
 
 The Next.js App Router serves the landing page at / and the playable lobby at /lobby. Install dependencies with npm ci and run npm run dev. Open http://localhost:3000. Use npm run build followed by npm start for a production build.
 
-The public lobby works independently of the backend. To use the account gates, start the ForgePods API with its migrated database and configure its APP_ORIGIN to match the browser origin exactly. Set FORGEPODS_API_ORIGIN in .env.local if the API is somewhere other than http://127.0.0.1:3001. Next rewrites the four auth paths to the API on the server. Cookie authentication and origin checks belong to the API. Set the API origin before building for deployment.
+The public lobby works independently of the backend. For local account features, run the migrated API in development mode with APP_ORIGIN matching the browser origin exactly. During npm run dev, Next.js forwards /auth endpoints, /templates and /forges to FORGEPODS_API_ORIGIN (default http://127.0.0.1:3001).
+
+## Production dashboard routing
+
+Production builds require a reverse proxy. Running npm start alone serves the UI only. Browsers continue using relative API URLs. The proxy must preserve the public Host, Origin, request path and query string. The API checks Host against APP_ORIGIN in production.
+
+1. Deploy the frontend with label app=forgepods-frontend on port 3000 and the API behind the API repo's k8s/service.yaml in the forgepods namespace.
+2. In a deployment copy of k8s/dashboard.yaml replace both occurrences of dashboard.example.com with your dashboard hostname. Set the API's APP_ORIGIN to the corresponding HTTPS origin without a trailing slash. Keep workspace hosts separate.
+3. Provide the matching forgepods-dashboard-tls certificate secret in that namespace. This manifest targets Traefik's websecure entrypoint. For another controller adapt the class and TLS configuration, retain the original Host and configure HTTP to HTTPS redirection at the edge. Set TRUST_PROXY_HOPS for your actual proxy chain.
+4. Confirm the target cluster, review the manifest diff and apply the configured copy. Route /auth, /forges and /templates directly to forgepods-api and all other dashboard paths to forgepods-frontend. Leave editor and preview Ingresses with the orchestrator.
+5. Run `node scripts/check-routing.mjs https://dashboard.example.com` with your real dashboard origin. This checks page delivery and anonymous API responses without signing in or changing data.
 
 app/Landing.jsx presents Pip’s scrolling expedition. Visitors earn up to 600 tour XP per visit, unlock a bonus sky, and can stop and reopen a demo workspace. app/Lobby.jsx handles keyboard and pointer movement. app/Panel.jsx holds the field guide and noticeboard. The lobby gates lead to /login and /signup. app/(gates)/Gate.jsx handles sessions and account forms. Room.jsx animates the scanner or quill locally as users type. The artwork and font are served locally. The scene is a static 720×320 image with HTML interaction targets. scripts/world.py regenerates the source SVG. Rasterize it with sharp to update public/lobby.png.
  
