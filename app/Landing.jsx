@@ -118,5 +118,5 @@ export default function Landing() {
         <div className="exp-desk" data-stored={stored}><img src={'/rift/'+sky+'.png'} alt=""/><div className="exp-shutter"/><div className="exp-desk-caption" role="status">{stored?'Workspace stopped · '+skies[sky]+' saved':'Workspace open · '+skies[sky]}</div></div>
       </section>
       <section className="exp-end" id="passport"><div className="exp-end-glow"/><div className="exp-appear"><Waypoint>Expedition log · {score} XP</Waypoint><h2>Your turn<br/>to <em>build.</em></h2><p>The clearing is yours to explore. Walk through the gate, pick a starter, and make something you can come back to.</p><div className="exp-actions"><Link className="exp-button" href="/signup">Create my first Forge</Link><Link href="/lobby">Explore the lobby</Link></div></div></section>
-    </main><footer className="exp-nav"><Brand/><a href="#top">Back to launch ↑</a></footer></div>;
+    </main><footer className="exp-nav"><Brand/><nav aria-label="Help and policies"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/support">Support</Link></nav></footer></div>;
 }

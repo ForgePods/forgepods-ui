@@ -130,3 +130,4 @@
 .exp-music select:focus-visible { outline:2px solid var(--acid); }
 .exp-music small { position:absolute; top:100%; background:#191621; padding:5px; }
 @media(max-width:600px) { .exp-hud > span:first-child { display:none; } .exp-hud { padding-inline:4%; } }
+footer.exp-nav {flex-wrap:wrap;gap:16px} footer.exp-nav nav a:first-child {display:inline}
