@@ -12,7 +12,8 @@ import {companionIds} from './Player';
 
 const pathFor=id=>'/forges/'+encodeURIComponent(id);
 const stateOf=f=>f.status==='active'?(f.workspace?.status||'stopped'):f.status;
-const changing=f=>['starting','stopping','creating','deleting'].includes(stateOf(f));
+const savingFailed=f=>f?.workspace?.desired_state==='stopped'&&f.workspace.status==='error';
+const changing=f=>f.status==='error'||savingFailed(f)||['starting','stopping','creating','deleting'].includes(stateOf(f));
 async function api(path,options={}){
   const res=await fetch(path,{cache:'no-store',credentials:'same-origin',...options});
   const body=await res.json().catch(()=>({}));
@@ -104,7 +105,7 @@ export default function Yard(){
     setError('');
     const station=wing*10+index+1;
     const f=desks.find(d=>d.station===station);select(f?.id||null);
-    if(f?.status==='active'&&f.workspace?.status!=='stopping'){
+    if(f?.status==='active'&&!['stopping','starting','error'].includes(f.workspace?.status)){
       say('Seated at '+f.name+'.');setLaunch({id:f.id,name:f.name,phase:'Connecting to your workspace…'});
     }else{setModal(f?'desk':'wreck');}
   }
@@ -134,6 +135,14 @@ export default function Yard(){
   useEffect(()=>{
     if(!launch)return;
     const ctrl=new AbortController();let timer;
+    const deadline=setTimeout(()=>{
+      ctrl.abort();
+      clearTimeout(timer);
+      setLaunch(null);
+      setError('Startup is taking longer than expected. Check this desk again or stop the workspace.');
+      setModal('desk');
+      refresh(v=>v+1);
+    },180000);
     const base=pathFor(launch.id)+'/workspace';
     async function request(start){
       try{
@@ -141,16 +150,19 @@ export default function Yard(){
         const w=await api(base+(start?'/start':''),{method:start?'POST':'GET',signal:ctrl.signal});
         if(ctrl.signal.aborted)return;
         if(w.status==='ready'&&w.editorUrl===base+'/access/editor'){window.location.assign(w.editorUrl);return;}
+        if(w.status==='error')throw new Error('We couldn’t start this workspace. Try opening it again or contact support.');
         if(!['starting','pending','running'].includes(w.status))throw new Error('Workspace is '+w.status+'. Return to the desk to try again.');
         timer=setTimeout(()=>request(false),2500);
       }catch(e){
         if(ctrl.signal.aborted)return;
         if(!start&&e.retry){timer=setTimeout(()=>request(false),e.retry);return;}
-        setLaunch(null);fail(e);refresh(v=>v+1);
+        setLaunch(null);
+        if(e.status!==401)setModal('desk');
+        fail(e);refresh(v=>v+1);
       }
     }
     timer=setTimeout(()=>request(true),matchMedia('(prefers-reduced-motion: reduce)').matches?0:320);
-    return ()=>{ctrl.abort();clearTimeout(timer);};
+    return ()=>{ctrl.abort();clearTimeout(timer);clearTimeout(deadline);};
   },[launch]);
   function stop(){action(async()=>{await api(pathFor(selected)+'/workspace/stop',{method:'POST'});say('Stop requested. ForgePods will finish saving your files.');refresh(v=>v+1);});}
   const connected=access==='member';
@@ -208,14 +220,17 @@ export default function Yard(){
         <button className="yard-primary" disabled={busy||access==='loading'} onClick={()=>player.outfit===fitting?dismiss():savePlayer({outfit:fitting})}>{player.outfit===fitting?'Back to the studio':'Wear this outfit'}</button>
       </>:modal==='wreck'?<p>The screen is cracked and the chair has tipped over. Visit Mara at registration to restore a desktop for a new Forge.</p>:modal==='desk'?<>
         <p>{selectedForge?.name} · {selectedForge?stateOf(selectedForge):'Unavailable'}</p>
+        {selectedForge?.status==='error'&&<p role="alert">We couldn't prepare this Forge. We'll retry automatically. <Link href="/support">Get help</Link></p>}
+        {savingFailed(selectedForge)&&<p role="alert">We couldn't finish saving. Your workspace storage is being kept while we retry. Please don’t delete this Forge. <Link href="/support">Get help</Link></p>}
+        {selectedForge?.workspace?.status==='stopping'&&<p role="status">Saving files before closing your workspace…</p>}
         {selectedForge&&<div className="yard-actions">
-          <button disabled={busy||selectedForge.status!=='active'||stateOf(selectedForge)==='stopping'} onClick={()=>{setModal('');setLaunch({id:selected,name:selectedForge.name,phase:'Connecting to your workspace…'});}}>Open editor</button>
+          <button disabled={busy||savingFailed(selectedForge)||selectedForge.status!=='active'||stateOf(selectedForge)==='stopping'} onClick={()=>{setModal('');setLaunch({id:selected,name:selectedForge.name,phase:'Connecting to your workspace…'});}}>Open editor</button>
           {stateOf(selectedForge)==='ready'&&<a href={pathFor(selected)+'/workspace/access/preview'}>Live preview</a>}
-          {selectedForge.status==='active'&&!['stopped','stopping'].includes(stateOf(selectedForge))&&<button disabled={busy} onClick={stop}>Stop workspace</button>}
-          <button disabled={selectedForge.status==='deleting'} onClick={()=>setModal('rename')}>Rename</button><button disabled={selectedForge.status==='deleting'} onClick={()=>setModal('delete')}>Delete</button>
+          {selectedForge.status==='active'&&!['stopped','stopping'].includes(stateOf(selectedForge))&&<button disabled={busy} onClick={stop}>{savingFailed(selectedForge)?'Retry save':'Stop workspace'}</button>}
+          <button disabled={selectedForge.status==='deleting'} onClick={()=>setModal('rename')}>Rename</button><button disabled={savingFailed(selectedForge)||['stopping','deleting'].includes(stateOf(selectedForge))} onClick={()=>setModal('delete')}>Delete</button>
         </div>}</>:<form onSubmit={edit}>{modal==='rename'?<label>Forge name<input name="name" required maxLength={100} defaultValue={selectedForge?.name}/></label>:<p>Delete {selectedForge?.name} and its saved files? This cannot be undone.</p>}<button className="yard-primary" disabled={busy}>{modal==='delete'?'Delete Forge':'Save name'}</button></form>}
       {error&&<p role="alert">{error}</p>}
     </Dialog>}
-    {launch&&<Dialog cinematic title="Opening your editor" close={()=>{setLaunch(null);refresh(v=>v+1);}}><img className="boot-desk" src="/yard/online.svg" alt=""/><p role="status">{launch.name} · {launch.phase}</p></Dialog>}
+    {launch&&<Dialog cinematic title="Opening your editor" close={()=>{setLaunch(null);refresh(v=>v+1);}}><img className="boot-desk" src="/yard/online.svg" alt=""/><p role="status">{launch.name} · {launch.phase}</p><button disabled={busy} onClick={()=>{setLaunch(null);setModal('desk');refresh(v=>v+1);}}>View workspace status</button></Dialog>}
   </main>;
 }
