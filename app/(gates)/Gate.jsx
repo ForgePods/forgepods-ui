@@ -66,7 +66,11 @@ export default function Gate({ signup = false }) {
         method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body), signal: controller.signal
       });
-      if (!response.ok) { setError(messages[response.status] || serviceError); return; }
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        setError(data.code === 'VERIFY_EMAIL' ? data.error : messages[response.status] || serviceError);
+        return;
+      }
       form.reset();
       if (action === 'register') setCreated(true);
       else setSignedIn(action === 'login');
@@ -83,7 +87,7 @@ export default function Gate({ signup = false }) {
   const success = signedIn || created;
   const line = busy ? (signedIn ? 'Closing your session.' : signup ? 'Let me stamp that application.' : 'Checking your credentials at the gate.')
     : signedIn ? 'You’re cleared. Welcome back, traveler.'
-    : created ? 'Your name is on the register. Take your credentials to the security hub.'
+    : created ? 'Check your inbox to finish registration.'
     : error ? 'Hold here a moment. Check the message on your form.'
     : typing ? (signup ? 'Steady pen, Pip. I’ll stamp the ledger when you’re ready.' : typing === 'email' ? 'Hold still, Pip. I’m lining up the scanner.' : 'One last sweep. Submit when you’re ready.')
     : signup ? 'Pull up a chair, traveler. Let’s get your name in the ledger.' : 'Step into the scanner, Pip. I’ll check your pass at the gate.';
@@ -98,8 +102,8 @@ export default function Gate({ signup = false }) {
       <div className="gate-layout">
         <Room signup={signup} active={!!typing} busy={busy} success={success} line={line}/>
         <section className="gate-card" aria-labelledby="account-title">
-          <h2 id="account-title">{signedIn ? 'Access granted' : created ? 'Account created' : signup ? 'Sign up' : 'Log in'}</h2>
-          {created ? <><p>Your account is ready. Log in with your email and password.</p><Link className="gate-submit" href="/login">Go to login gate</Link></> :
+          <h2 id="account-title">{signedIn ? 'Access granted' : created ? 'Check your inbox' : signup ? 'Sign up' : 'Log in'}</h2>
+          {created ? <><p>Verify your email using the link we sent. It expires in 20 minutes. Check your spam folder too.</p><Link className="gate-submit" href="/login">Go to login gate</Link></> :
             <form onSubmit={submit} onInput={write}>
               {signedIn ? <p>You’re signed in to ForgePods.</p> : <>
                 {signup && <label>Username<input name="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="next" autoComplete="username" minLength={3} maxLength={32} pattern="[a-zA-Z0-9_]{3,32}" required aria-describedby="username-help"/><small id="username-help">3–32 letters, numbers or underscores.</small></label>}
@@ -109,6 +113,8 @@ export default function Gate({ signup = false }) {
               {error && <p role="alert" className="gate-error">{error}</p>}
               <button className="gate-submit" disabled={busy || checking}>{checking?'Checking session…':busy?'Please wait…':signedIn?'Sign out':signup?'Create account':'Log in'}</button>
             </form>}
+          {(created || (!signedIn && !signup)) && <Link className="lobby-link" href="/verify-email">Resend verification email</Link>}
+          {signup && !success && <p className="gate-switch">By signing up you agree to the <Link href="/terms">Terms</Link>. Read our <Link href="/privacy">Privacy Policy</Link>.</p>}
           {!success && !signup && <Link className="lobby-link" href="/forgot-password">Forgot password?</Link>}
           {!success && <p className="gate-switch">{signup?'Already registered?':'New to ForgePods?'} <Link href={signup?'/login':'/signup'}>{signup?'Log in':'Sign up'}</Link></p>}
           {signedIn && <Link href="/dashboard" className="gate-submit">Enter Circuit Yard</Link>}
