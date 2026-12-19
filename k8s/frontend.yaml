@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: forgepods-frontend
+  namespace: forgepods
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: forgepods-frontend}
+  template:
+    metadata:
+      labels: {app: forgepods-frontend}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 1000}
+      containers:
+        - name: frontend
+          image: forgepods-frontend:local
+          securityContext: {allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+          envFrom:
+            - secretRef: {name: forgepods-frontend-env, optional: true}
+          ports:
+            - {name: http, containerPort: 3000}
+          readinessProbe:
+            httpGet: {path: /login, port: http}
+          livenessProbe:
+            tcpSocket: {port: http}

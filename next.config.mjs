@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 export default {
+  output: 'standalone',
   poweredByHeader: false,
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
   async rewrites() {
