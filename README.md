@@ -1,6 +1,6 @@
 # ForgePods frontend
 
-The Next.js App Router serves the landing page at / and the playable lobby at /lobby. Install dependencies with npm ci and run npm run dev. Open http://localhost:3000. Use npm run build followed by npm start for a production build.
+The Next.js App Router serves the landing page at / and the playable lobby at /lobby. Install dependencies with npm ci and run npm run dev. Open http://localhost:3000. Use the Dockerfile for production. It packages the standalone Next.js server and static files.
 
 The public lobby works independently of the backend. For local account features, run the migrated API in development mode with APP_ORIGIN matching the browser origin exactly. During npm run dev, Next.js forwards /auth endpoints, /templates and /forges to FORGEPODS_API_ORIGIN (default http://127.0.0.1:3001).
 
@@ -21,3 +21,9 @@ Circuit Yard at /dashboard is a bird’s-eye map with ten workstations in each y
 Registration, records and wardrobe each have a walkable interior. scripts/interiors.py renders the room maps, yard-map.js defines the interaction points and obstacles, and World.jsx handles doorway transitions and camera placement. Outfit stands preview a look before the player confirms it.
 
 Inside registration, the writing table and starter shelf fill the same application as Mara’s desk. The receipt appears after the create API succeeds. Records has a searchable Forge cabinet and a press that exports a player card as SVG. The studio lets a player wear a swatch temporarily on the runway, inspect it in the mirror and save it. Temporary outfits are discarded on exit. RoomActivities.jsx contains the cabinet, press and mirror interactions.
+
+## Browser tests
+
+Install dependencies with `npm ci` and run `npx playwright install chromium` or set CHROME_CHANNEL=chrome for installed Chrome. Build the adjacent forgepods-api repository, migrate a dedicated empty local PostgreSQL test database, and export its connection string as TEST_DATABASE_URL. Keep other workers away from that database. Run `npm test` in this directory. It starts Next.js and the API on loopback ports 28700 and 28701. Verification uses the queued email link without sending email. A simulated failed upload tests the recovery controls. The API and orchestrator suites cover the worker lifecycle separately.
+
+The public pages are /support, /privacy and /terms. The verification page /verify-email accepts a one-time fragment and also lets existing users request a new link.
