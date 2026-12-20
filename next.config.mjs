@@ -3,6 +3,12 @@ export default {
   output: 'standalone',
   poweredByHeader: false,
   turbopack: { root: fileURLToPath(new URL('.', import.meta.url)) },
+  async headers() {
+    return [{ source: '/admin', headers: [
+      { key: 'Content-Security-Policy', value: "frame-ancestors 'none'" },
+      { key: 'X-Frame-Options', value: 'DENY' },
+    ] }];
+  },
   async rewrites() {
     // Production Ingress routes API paths directly, preserving the dashboard Host.
     if (process.env.NODE_ENV !== 'development') return [];
@@ -10,6 +16,6 @@ export default {
     const auth = ['login','register','verify-email','resend-verification','me','logout','forgot-password','reset-password'].map(route => ({
       source: '/auth/' + route, destination: origin + '/auth/' + route
     }));
-    return [...auth, ...['/templates', '/forges', '/forges/:path*'].map(source => ({source, destination: origin + source}))];
+    return [...auth, ...['/auth/admin/:path*', '/templates', '/forges', '/forges/:path*'].map(source => ({source, destination: origin + source}))];
   }
 };
