@@ -27,3 +27,7 @@ Inside registration, the writing table and starter shelf fill the same applicati
 Install dependencies with `npm ci` and run `npx playwright install chromium` or set CHROME_CHANNEL=chrome for installed Chrome. Build the adjacent forgepods-api repository, migrate a dedicated empty local PostgreSQL test database, and export its connection string as TEST_DATABASE_URL. Keep other workers away from that database. Run `npm test` in this directory. It starts Next.js and the API on loopback ports 28700 and 28701. Verification uses the queued email link without sending email. A simulated failed upload tests the recovery controls. The API and orchestrator suites cover the worker lifecycle separately.
 
 The public pages are /support, /privacy and /terms. The verification page /verify-email accepts a one-time fragment and also lets existing users request a new link.
+
+## Administration
+
+After the API migration and role setup in the API README, sign in again and open /admin or the Records office link. The dashboard loads counts on demand. Search by exact username or email, inspect a user's workspaces, or filter by active and failed workspaces. Refresh to see updated state. Stop requests preserve files through the normal save process. Suspension also signs the user out. No additional service is required.

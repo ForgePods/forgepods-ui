@@ -34,6 +34,7 @@ function Dialog({title,close,children,cinematic=false}){
 }
 export default function Yard(){
   const [access,setAccess]=useState('loading'),[epoch,refresh]=useState(0),[user,setUser]=useState(null);
+  const [admin,setAdmin]=useState(false);
   const [character,setCharacter]=useState('pip');
   const [desks,setDesks]=useState([]),[wing,setWing]=useState(0),[selected,select]=useState(null),[modal,setModal]=useState('');
   const [templates,setTemplates]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false);
@@ -42,7 +43,7 @@ export default function Yard(){
   const selectedForge=desks.find(f=>f.id===selected);
   const player={...(user||visitor),character};
   function clearPrivate(){
-    setUser(null);setDesks([]);setWing(0);select(null);setLaunch(null);setModal('');setTemplates(null);
+    setAdmin(false);setUser(null);setDesks([]);setWing(0);select(null);setLaunch(null);setModal('');setTemplates(null);
   }
   function fail(e){
     if(e.status===401){clearPrivate();setAccess('guest');}
@@ -60,14 +61,14 @@ export default function Yard(){
     async function load(first){
       if(document.hidden && !first){timer=setTimeout(()=>load(false),5000);return;}
       try{
-        if(first){
-          const me=await api('/auth/me',{signal:ctrl.signal});
-          if(ctrl.signal.aborted)return;
-          setUser(me.user);
-        }
         const items=[];let cursor=null;
         do{
           const result=await api('/forges?limit=100'+(cursor?'&cursor='+encodeURIComponent(cursor):''),{signal:ctrl.signal});
+          if(first&&!cursor){
+            const profile=result.user || (await api('/auth/me',{signal:ctrl.signal})).user;
+            if(ctrl.signal.aborted)return;
+            setAdmin(result.admin===true);setUser(profile);
+          }
           items.push(...result.forges);cursor=result.nextCursor;
         }while(cursor&&!ctrl.signal.aborted);
         if(ctrl.signal.aborted)return;
@@ -210,6 +211,7 @@ export default function Yard(){
         <label>Starter template<select name="templateId" required disabled={!connected} value={starter} onChange={e=>setStarter(e.target.value)}><option value="" disabled>{!connected?'Connect to load templates':templates===null?'Loading templates…':templates.length?'Choose a starter':'No templates available'}</option>{templates?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
         {connected?<button className="yard-primary" disabled={busy||!templates?.length}>{busy?'Repairing desktop…':'Register Forge & restore desktop'}</button>:<div className="yard-actions">{access==='offline'?<><p>The registry is offline. Reconnect to register a Forge.</p><button type="button" onClick={reconnect}>Reconnect</button></>:<Link href="/login">Log in to register</Link>}</div>}
       </form>:modal==='office'?<>
+        {connected&&admin&&<Link className="yard-primary" href="/admin">Admin dashboard</Link>}
         <div className="yard-pass"><Player character={character} outfit={player.outfit}/><div><small>{connected?'FORGEPODS PLAYER CARD':'VISITOR CARD · THIS DEVICE'}</small><h3>{player.username}</h3>{user&&<p>{user.email}</p>}</div></div>
         <form onSubmit={e=>{e.preventDefault();savePlayer({username:new FormData(e.currentTarget).get('username').trim()});}}><label>Player name<input name="username" defaultValue={player.username} minLength={3} maxLength={32} pattern="[A-Za-z0-9_]{3,32}" title="3–32 letters, numbers or underscores" required/></label><button className="yard-primary" disabled={busy||access==='loading'}>Update card</button></form>
         {desks.length>0&&<details className="yard-records"><summary>Manage saved Forges</summary>{desks.map(f=><button key={f.id} onClick={()=>{select(f.id);setModal('desk');}}>{f.station} · {f.name}</button>)}</details>}

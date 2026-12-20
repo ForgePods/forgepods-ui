@@ -43,6 +43,10 @@ test('verify email, sign in, create a Forge and recover from a failed save', asy
     await page.locator('[name=email]').fill(email);
     await page.locator('[name=password]').fill(password);
     await click('Log in');
+    let profileReads = 0;
+    page.on('request', req => {
+      if (req.method() === 'GET' && new URL(req.url()).pathname === '/auth/me') profileReads++;
+    });
     await page.getByText('Enter Circuit Yard').click();
     await click('Registration');
     await click('Registration desk');
@@ -50,6 +54,7 @@ test('verify email, sign in, create a Forge and recover from a failed save', asy
     await page.locator('select[name=templateId]').selectOption(template.id);
     await click('Register Forge & restore desktop');
     await click('Pocket receipt');
+    expect(profileReads).toBe(0);
 
     // Simulate the worker retaining a volume after an upload failure.
     const forge = await db.forge.findFirstOrThrow({where: {template_id: template.id}});
